@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Click Oyunu</title>
+</head>
+<body style="text-align:center; font-family:Arial;">
+
+  <h1>Click Oyunu</h1>
+
+  <h2 id="sayac">0</h2>
+
+  <button onclick="tikla()" style="font-size:30px; padding:20px;">
+    CLICK HERE
+  </button>
+
+  <script>
+    let sayi = 0;
+
+    function tikla() {
+      sayi++;
+      document.getElementById("sayac").innerText = sayi;
+    }
+  </script>
+
+</body>
+</html>
