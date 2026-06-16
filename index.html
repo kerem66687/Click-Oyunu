@@ -1,26 +1,199 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Click Oyunu</title>
-</head>
-<body style="text-align:center; font-family:Arial;">
-
-  <h1>Click Oyunu</h1>
-
-  <h2 id="sayac">0</h2>
-
-  <button onclick="tikla()" style="font-size:30px; padding:20px;">
-    CLICK HERE
-  </button>
-
-  <script>
-    let sayi = 0;
-
-    function tikla() {
-      sayi++;
-      document.getElementById("sayac").innerText = sayi;
+  <title>Click Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      margin: 0;
+      background: #90ee90;
     }
-  </script>
+
+    .screen { display: none; padding: 10px; }
+    .active { display: block; }
+
+    button {
+      margin: 5px;
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    .nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px;
+    }
+
+    .box {
+      background: white;
+      margin: 10px;
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="home" class="screen active">
+  <h1>Click Game</h1>
+
+  <div class="box">
+    Name: <span id="nameText">Player</span><br>
+    Money: <span id="money">0</span><br>
+    Level: <span id="level">1</span><br>
+    Power: <span id="power">1</span>
+  </div>
+
+  <input id="nameInput" placeholder="name">
+  <button onclick="setName()">Set Name</button>
+
+  <br><br>
+
+  <button onclick="clickMe()">Click</button>
+  <button onclick="saveGame()">Save</button>
+</div>
+
+<div id="shop" class="screen">
+  <h2>Shop</h2>
+  <div id="shopList"></div>
+</div>
+
+<div id="bet" class="screen">
+  <h2>Bet</h2>
+
+  <input id="amount" placeholder="min 50">
+  <br>
+
+  <button onclick="bet()">Play</button>
+</div>
+
+<div class="nav">
+  <button onclick="show('home')">Home</button>
+  <button onclick="show('shop')">Shop</button>
+  <button onclick="show('bet')">Bet</button>
+</div>
+
+<script>
+
+let game = {
+  money: 0,
+  level: 1,
+  power: 1,
+  clicks: 0,
+  name: "Player"
+};
+
+let shop = [
+  {name:"Power +1", cost:50, act:()=>game.power++},
+  {name:"Power +5", cost:200, act:()=>game.power+=5},
+  {name:"Double Power", cost:500, act:()=>game.power*=2},
+  {name:"Money +500", cost:400, act:()=>game.money+=500},
+  {name:"Money +1000", cost:900, act:()=>game.money+=1000}
+];
+
+function setName(){
+  let n = document.getElementById("nameInput").value;
+  if(n.length > 0){
+    game.name = n;
+    update();
+  }
+}
+
+function clickMe(){
+  game.money += game.power;
+  game.clicks++;
+
+  if(game.clicks >= 50){
+    game.level++;
+    game.clicks = 0;
+    game.money += game.level * 10;
+  }
+
+  update();
+}
+
+function bet(){
+  let amt = parseInt(document.getElementById("amount").value);
+
+  if(!amt || amt < 50) return alert("min 50");
+
+  if(game.money < amt) return alert("not enough money");
+
+  game.money -= amt;
+
+  if(Math.random() < 0.5){
+    game.money += amt * 2;
+    alert("win");
+  } else {
+    alert("lose");
+  }
+
+  update();
+}
+
+function renderShop(){
+  let html = "";
+
+  shop.forEach((i,idx)=>{
+    html += `
+      <div>
+        ${i.name} - ${i.cost}
+        <button onclick="buy(${idx})">buy</button>
+      </div>
+    `;
+  });
+
+  document.getElementById("shopList").innerHTML = html;
+}
+
+function buy(i){
+  let item = shop[i];
+
+  if(game.money >= item.cost){
+    game.money -= item.cost;
+    item.act();
+
+    item.cost = Math.floor(item.cost * 1.2);
+
+    renderShop();
+    update();
+  }
+}
+
+function show(s){
+  document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+  document.getElementById(s).classList.add("active");
+
+  if(s === "shop") renderShop();
+}
+
+function saveGame(){
+  localStorage.setItem("game", JSON.stringify(game));
+  alert("saved");
+}
+
+function loadGame(){
+  let d = localStorage.getItem("game");
+  if(d) game = JSON.parse(d);
+}
+
+function update(){
+  document.getElementById("money").innerText = game.money;
+  document.getElementById("level").innerText = game.level;
+  document.getElementById("power").innerText = game.power;
+  document.getElementById("nameText").innerText = game.name;
+}
+
+loadGame();
+update();
+
+</script>
 
 </body>
 </html>
